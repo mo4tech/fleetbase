@@ -1,0 +1,151 @@
+{
+    "name": "Botit",
+    "key": "botit",
+    "namespace": "botit:order-config:botit",
+    "description": null,
+    "flow": {
+        "created": {
+            "key": "created",
+            "code": "created",
+            "color": "#1f2937",
+            "logic": [],
+            "events": [],
+            "status": "Order Created",
+            "actions": [],
+            "details": "New order was created.",
+            "options": [],
+            "complete": false,
+            "entities": [],
+            "sequence": 0,
+            "activities": [
+                "dispatched"
+            ],
+            "internalId": "129b5dda-1919-4872-b148-c86bdec4f3af",
+            "pod_method": "scan",
+            "require_pod": false
+        },
+        "started": {
+            "key": "started",
+            "code": "started",
+            "color": "#1f2937",
+            "logic": [],
+            "events": [],
+            "status": "Order Started",
+            "actions": [],
+            "details": "Order has been started",
+            "options": [],
+            "complete": false,
+            "entities": [],
+            "sequence": 0,
+            "activities": [
+                "arrived_at_branch"
+            ],
+            "internalId": "bd390315-edee-4226-a249-72161087eae3",
+            "pod_method": "scan",
+            "require_pod": false
+        },
+        "dispatched": {
+            "key": "dispatched",
+            "code": "dispatched",
+            "color": "#1f2937",
+            "logic": [],
+            "events": [],
+            "status": "Order Dispatched",
+            "actions": [],
+            "details": "Order has been dispatched.",
+            "options": [],
+            "complete": false,
+            "entities": [],
+            "sequence": 0,
+            "activities": [
+                "started"
+            ],
+            "internalId": "6baec5bc-ad23-4bea-8d40-187bc7103f47",
+            "pod_method": "scan",
+            "require_pod": false
+        },
+        "order_delivered": {
+            "key": "order_delivered",
+            "code": "order_delivered",
+            "color": "#1f2937",
+            "logic": [],
+            "events": [],
+            "status": "تم تسليم الطلب",
+            "actions": [],
+            "details": "Order has been delivered.",
+            "options": [],
+            "complete": true,
+            "entities": [],
+            "sequence": 0,
+            "activities": [],
+            "internalId": "75455164-a5b4-4bf4-8c87-6e069fd29626",
+            "pod_method": "scan",
+            "require_pod": false
+        },
+        "order_picked_up": {
+            "key": "picked_up",
+            "code": "order_picked_up",
+            "color": "#1f2937",
+            "logic": [],
+            "events": [],
+            "status": "تم استلام الطلب",
+            "actions": [],
+            "details": "Order has been picked up.",
+            "options": [],
+            "complete": false,
+            "entities": [],
+            "sequence": 0,
+            "activities": [
+                "arrived_at_customer"
+            ],
+            "internalId": "34a01f0f-7df9-421f-8c57-b90d6378d344",
+            "pod_method": "scan",
+            "require_pod": false
+        },
+        "arrived_at_branch": {
+            "key": "arrived_branch",
+            "code": "arrived_at_branch",
+            "color": "#1f2937",
+            "logic": [],
+            "events": [],
+            "status": "وصل إلى الفرع",
+            "actions": [],
+            "details": "Courier arrived at branch.",
+            "options": [],
+            "complete": false,
+            "entities": [],
+            "sequence": 0,
+            "activities": [
+                "order_picked_up"
+            ],
+            "internalId": "c5a721a4-80cd-4f4e-af8d-fb115bff3e45",
+            "pod_method": "scan",
+            "require_pod": false
+        },
+        "arrived_at_customer": {
+            "key": "arrived_customer",
+            "code": "arrived_at_customer",
+            "color": "#1f2937",
+            "logic": [],
+            "events": [],
+            "status": "وصل إلى العميل",
+            "actions": [],
+            "details": "Courier arrived at customer location.",
+            "options": [],
+            "complete": false,
+            "entities": [],
+            "sequence": 0,
+            "activities": [
+                "order_delivered"
+            ],
+            "internalId": "b2b40b93-79cf-418c-bb8f-d013ac053810",
+            "pod_method": "scan",
+            "require_pod": false
+        }
+    },
+    "entities": [],
+    "meta": [],
+    "tags": [],
+    "version": "0.0.1",
+    "status": "private"
+}
