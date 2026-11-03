@@ -31,6 +31,8 @@ services:
     volumes:
       - ./api/.env:/fleetbase/api/.env
       - ./api/app/Observers/OrderDestinationObserver.php:/fleetbase/api/app/Observers/OrderDestinationObserver.php:ro
+      - ./api/app/Observers/OrderMetaObserver.php:/fleetbase/api/app/Observers/OrderMetaObserver.php:ro
+      - ./api/config/order-meta.php:/fleetbase/api/config/order-meta.php:ro
       - ./api/app/Providers/EventServiceProvider.php:/fleetbase/api/app/Providers/EventServiceProvider.php:ro
       - ./api/config/fleetops-destination.php:/fleetbase/api/config/fleetops-destination.php:ro
       - ./api/app/Console/Commands/BackfillOrderDestination.php:/fleetbase/api/app/Console/Commands/BackfillOrderDestination.php:ro
@@ -102,6 +104,8 @@ services:
     volumes:
       - ./api/.env:/fleetbase/api/.env
       - ./api/app/Observers/OrderDestinationObserver.php:/fleetbase/api/app/Observers/OrderDestinationObserver.php:ro
+      - ./api/app/Observers/OrderMetaObserver.php:/fleetbase/api/app/Observers/OrderMetaObserver.php:ro
+      - ./api/config/order-meta.php:/fleetbase/api/config/order-meta.php:ro
       - ./api/app/Providers/EventServiceProvider.php:/fleetbase/api/app/Providers/EventServiceProvider.php:ro
       - ./api/config/fleetops-destination.php:/fleetbase/api/config/fleetops-destination.php:ro
       - ./api/app/Console/Commands/BackfillOrderDestination.php:/fleetbase/api/app/Console/Commands/BackfillOrderDestination.php:ro
@@ -116,6 +120,8 @@ services:
     volumes:
       - ./api/.env:/fleetbase/api/.env
       - ./api/app/Observers/OrderDestinationObserver.php:/fleetbase/api/app/Observers/OrderDestinationObserver.php:ro
+      - ./api/app/Observers/OrderMetaObserver.php:/fleetbase/api/app/Observers/OrderMetaObserver.php:ro
+      - ./api/config/order-meta.php:/fleetbase/api/config/order-meta.php:ro
       - ./api/app/Providers/EventServiceProvider.php:/fleetbase/api/app/Providers/EventServiceProvider.php:ro
       - ./api/config/fleetops-destination.php:/fleetbase/api/config/fleetops-destination.php:ro
       - ./api/app/Console/Commands/BackfillOrderDestination.php:/fleetbase/api/app/Console/Commands/BackfillOrderDestination.php:ro

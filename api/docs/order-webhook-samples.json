@@ -1,0 +1,115 @@
+{
+  "_about": {
+    "event": "order.updated",
+    "produced_by": "Fleetbase native webhook, endpoint 4bf45c00-890f-4b59-a6c7-033716639665",
+    "generated": "2026-11-03, from real orders on this deployment via ResourceLifecycleEvent::getEventData()",
+    "note": "These are the actual bytes the webhook sends, not hand-written examples. meta.vendor_id has been added to each sample to show where it would appear - the integration does not send it yet. Everything else is verbatim."
+  },
+  "inbound": {
+    "_shape": "Vendor -> hub. The hub (place_fp59amk 'Sorting Center') is the DROPOFF. 'completed' here means the goods reached the warehouse, NOT the customer.",
+    "id": "event_6ae9bf55bd1e5",
+    "api_version": "2024-03-12",
+    "event": "order.updated",
+    "created_at": "2026-11-03 11:02:45",
+    "data": {
+      "id": "order_58Hmtwn",
+      "internal_id": "5648",
+      "customer": "contact_hZWcoKd",
+      "payload": "payload_n04BzRy",
+      "facilitator": null,
+      "driver_assigned": "driver_0daSjk7",
+      "tracking_number": "track_aCx5F3N",
+      "purchase_rate": null,
+      "notes": "Vendor: Anja\nPayment: Collect cash",
+      "type": "botit",
+      "status": "dispatched",
+      "adhoc": false,
+      "meta": {
+        "area": "Anja",
+        "cash": "952 EGP",
+        "ecom_type": "inbound",
+        "integration": "shopify",
+        "paymentMethod": "Cash",
+        "sort_index": 0,
+        "source": "FourPL",
+        "source_id": "6ae9ab7e5ee3ede0c322615d",
+        "vendor_id": "6ae1f00dc0ffee1234567890"
+      },
+      "dispatched_at": "2026-11-03 11:01:13",
+      "started_at": null,
+      "scheduled_at": "2026-11-03 11:01:10",
+      "updated_at": "2026-11-03 11:01:13",
+      "created_at": "2026-11-03 11:01:11"
+    }
+  },
+  "outbound": {
+    "_shape": "Hub -> customer. The hub is the PICKUP. 'completed' here is the one that means the customer has their order.",
+    "id": "event_6ae9bf55c64c9",
+    "api_version": "2024-03-12",
+    "event": "order.updated",
+    "created_at": "2026-11-03 11:02:45",
+    "data": {
+      "id": "order_bq1YTLP",
+      "internal_id": "9815",
+      "customer": "contact_aCx5CvV",
+      "payload": "payload_hZWc3Fl",
+      "facilitator": null,
+      "driver_assigned": "driver_w7JG9e4",
+      "tracking_number": "track_bq1YTLP",
+      "purchase_rate": null,
+      "notes": "Vendor: Camicie\nPayment: Prepaid",
+      "type": "botit",
+      "status": "completed",
+      "adhoc": false,
+      "meta": {
+        "area": "Giza",
+        "cash": "5600 EGP",
+        "ecom_type": "outbound",
+        "integration": "shopify",
+        "paymentMethod": "Card",
+        "sort_index": 0,
+        "source": "FourPL",
+        "source_id": "6ae7931001cb0498b69fa567",
+        "vendor_id": "6ae1f00dc0ffee1234567890"
+      },
+      "dispatched_at": "2026-11-02 14:15:02",
+      "started_at": "2026-11-02 15:46:16",
+      "scheduled_at": "2026-11-02 14:14:59",
+      "updated_at": "2026-11-02 15:46:49",
+      "created_at": "2026-11-02 14:14:59"
+    }
+  },
+  "on_demand": {
+    "_shape": "Vendor -> customer, direct. The hub is at neither end. The integration sends no ecom_type for these; it is now filled in by OrderMetaObserver. This sample is a real order created BEFORE that observer was deployed, so ecom_type is shown as the observer would now set it.",
+    "id": "event_6ae9bf55ca63a",
+    "api_version": "2024-03-12",
+    "event": "order.updated",
+    "created_at": "2026-11-03 11:02:45",
+    "data": {
+      "id": "order_31JwuJs",
+      "internal_id": "IXJABK6972",
+      "customer": "contact_yIlAUln",
+      "payload": "payload_n2jngja",
+      "facilitator": null,
+      "driver_assigned": null,
+      "tracking_number": "track_31JwuJs",
+      "purchase_rate": null,
+      "notes": "طريقة الدفع: كارت\nالمبلغ الإجمالي: 7621.5 جنيه",
+      "type": "botit",
+      "status": "dispatched",
+      "adhoc": true,
+      "meta": {
+        "cash": "7621.5 EGP",
+        "ecom_type": "on_demand",
+        "paymentMethod": "Card",
+        "source_id": "6ae9b3485b9391282002daa4",
+        "vendor_id": "6ae1f00dc0ffee1234567890"
+      },
+      "dispatched_at": "2026-11-03 10:18:03",
+      "started_at": null,
+      "scheduled_at": "2026-11-03 10:18:00",
+      "updated_at": "2026-11-03 10:18:03",
+      "created_at": "2026-11-03 10:18:01"
+    }
+  }
+}

@@ -6,14 +6,17 @@ to handle.
 ## What sends it
 
 Fleetbase's own webhook, not custom code. It is configured in the console under
-**Developers → Webhooks**, and its payload already carries the two fields the
-backend needs to tell an order's two legs apart:
+**Developers → Webhooks**, and its payload carries the whole of `orders.meta`,
+which is where the fields the backend needs live:
 
-- `data.meta.ecom_type` — `inbound` (vendor → hub) or `outbound` (hub → customer)
+- `data.meta.ecom_type` — `inbound`, `outbound` or `on_demand`
 - `data.meta.source_id` — the order's id in the Botit system
+- `data.meta.vendor_id` — once the integration starts sending it; the webhook
+  already carries it
 
-Nothing in `api/app/` is involved, and nothing under `api/vendor/fleetbase/`
-was modified.
+Nothing under `api/vendor/fleetbase/` was modified. The only custom code in the
+path is `App\Observers\OrderMetaObserver`, which fills in `ecom_type` for the
+orders the integration leaves unlabelled.
 
 ## The endpoint
 
@@ -83,8 +86,82 @@ Traced end to end on a real order, `order.updated` delivered: `dispatched` →
 ```
 
 `type` is the order configuration, i.e. which status flow the order follows. It
-is `botit` on every order here, so it cannot be used to tell the legs apart —
-that is what `meta.ecom_type` is for.
+is `botit` on every order here, so it cannot currently be used to tell the legs
+apart — that is what `meta.ecom_type` is for. It would become usable if the
+legs got their own configs; see `order-config-per-leg.md`.
+
+Real payloads for all three order shapes, generated from live orders through
+Fleetbase's own event code rather than written by hand, are in
+`order-webhook-samples.json`.
+
+## The metadata fields
+
+`orders.meta` belongs to the integration. It arrives whole on
+`POST /v1/orders`, Fleetbase stores it as sent, and the webhook forwards it
+verbatim — so anything the integration puts in `meta` reaches the receiver with
+no change on this side.
+
+| field | who sets it | coverage |
+|---|---|---|
+| `source_id` | integration | 557 of 557 over the 7 days to 3 Nov 2026 |
+| `ecom_type` | integration, plus `OrderMetaObserver` for the third shape | every new order |
+| `vendor_id` | **nobody yet** | 0 |
+
+`vendor_id` needs one line from the integration and no Fleetbase change. That
+was tested rather than assumed: a `vendor_id` was added to one completed
+order's `meta`, the event was fired, and the receiver got
+
+```json
+"meta": {
+  "ecom_type": "outbound",
+  "source_id": "6ae7931001cb0498b69fa567",
+  "vendor_id": "6ae1f00dc0ffee1234567890",
+  ...
+}
+```
+
+after which the order's original `meta` was restored byte for byte.
+
+There is no vendor identifier anywhere in Fleetbase to derive it from. The
+`vendors` table is empty, `facilitator_uuid` is null on all 568 orders of the
+last week, and the only trace of a vendor is its **name** — in `notes` as
+`Vendor: X`, present on 854 of 1,207 non-adhoc orders (71%) and on 0 of 25
+on-demand ones, and in `meta.area`, which holds the vendor name on inbound
+orders but the customer's city on outbound ones. None of that is a stable id,
+and deriving one from a name is how an order ends up attributed to the wrong
+vendor. So this one is the integration's to send.
+
+Worth noting it is not needed to join the records: `source_id` is the order's
+id in the Botit system, and the backend created the order, so it already knows
+the vendor. `vendor_id` is for convenience and debugging.
+
+## Does any of this reach the driver app?
+
+No. Adding keys to `meta` cannot change what a driver sees, which was checked
+rather than taken on trust:
+
+- **Driver-facing text comes from `order_configs.flow[*].status` and
+  `.details`.** Those strings are run through
+  `HasTrackingNumber::resolveActivityTemplateString()`, which reaches `meta`
+  only through a `{placeholder}` — `Order::resolveDynamicProperty()` falls
+  through to `hasMeta()`/`getMeta()` as its last resort. **No label in any live
+  config contains a `{`**, so the resolver takes its fast path and never looks
+  at `meta` at all.
+- **Nothing was interpolated historically either.** Of every row in
+  `tracking_statuses`, zero contain a brace. The nine distinct labels stored in
+  the last 7 days are exactly the config's own, plus Fleetbase's built-in
+  "Order completed" and "Order canceled".
+- **No driver notification class references `meta`.** Nothing under
+  `fleetops-api/server/src/Notifications/` reads it.
+
+The one caveat: `meta` *is* in the API response, because `Order::toArray()`
+includes it, so whatever the driver app fetches does receive it. Fleetbase does
+not render it anywhere driver-facing, but a client could choose to display it.
+
+The thing that would change this is editing a flow label to contain a
+placeholder such as `{meta.vendor_id}` — then that value starts appearing in
+the driver app and in customer-facing tracking. Worth knowing before anyone
+renames stages.
 
 ## What the receiver must handle
 
@@ -98,23 +175,38 @@ delivery that does not change it.
 backend needs the transition rather than the state, it has to remember the
 previous value itself.
 
-**3. A missing `ecom_type` is not `outbound`.** About 5% of orders arrive
-without it — 26 of the 557 created in the seven days to 3 Nov 2026, against
-`source_id` at 557 of 557. Treat those as unknown and do not notify the
-customer, rather than assuming the customer leg — otherwise a delivery to the
-warehouse is announced as a delivery to the customer.
+**3. `ecom_type` now has three values, and may still be absent.** Orders are
+one of three shapes, decided by which side of the order the hub
+(`place_fp59amk`, "Sorting Center") sits on:
 
-The gap is not random. Every order tagged `meta.source = FourPL` has an
-`ecom_type` (406 of 406 over that window). All 26 without one come from the
-151 orders that carry no `source` or `integration` either, so there is a second
-intake path that sets the field inconsistently — worth closing at the source
-rather than only handling here. `order_31JwuJs`, created 10:18 on 3 Nov, is a
-live example: its whole `meta` is `{cash, source_id, paymentMethod}`.
+| `meta.ecom_type` | route | hub is the |
+|---|---|---|
+| `inbound` | vendor → hub | dropoff |
+| `outbound` | hub → customer | pickup |
+| `on_demand` | vendor → customer, direct | neither end |
 
-**4. `completed` is ambiguous on its own.** Both legs end in `completed` with
-identical status codes; `meta.ecom_type` is the only thing that distinguishes
-"arrived at our hub" from "arrived at the customer". One source order can
-produce three legs.
+The integration sends `inbound` and `outbound` but nothing for the third shape.
+`App\Observers\OrderMetaObserver` fills those in as `on_demand` at order
+creation, so every new order carries a leg. It never overwrites a value the
+integration sends.
+
+Still treat an absent `ecom_type` as unknown and do not notify the customer,
+rather than assuming the customer leg — the observer deliberately returns
+without setting anything when it cannot be sure (no payload, a missing pickup
+or dropoff, or the hub somehow at both ends), and orders created before
+3 Nov 2026 11:00 UTC were never backfilled.
+
+Note that `on_demand` goes straight to the customer, so for those orders
+`completed` *does* mean the customer has their order — the same as `outbound`.
+It is only `inbound` that must never trigger a customer notification.
+
+**4. `completed` is ambiguous on its own.** All three shapes end in `completed`
+with identical status codes; `meta.ecom_type` is the only thing that
+distinguishes "arrived at our hub" from "arrived at the customer". One source
+order can produce three legs.
+
+If the integration moves to one order config per leg, `data.type` becomes a
+second, independent leg indicator — see `order-config-per-leg.md`.
 
 **5. Order by the payload, not by arrival.** Each delivery is an independent
 queued job. Use `data.updated_at` or the top-level `created_at` to decide which

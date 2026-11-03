@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Observers\OrderDestinationObserver;
+use App\Observers\OrderMetaObserver;
 use App\Observers\OrderStatusWebhookObserver;
 use Fleetbase\FleetOps\Models\Order;
 use Illuminate\Auth\Events\Registered;
@@ -36,8 +37,14 @@ class EventServiceProvider extends ServiceProvider
         if (class_exists(Order::class)) {
             Order::observe(OrderDestinationObserver::class);
 
+            // Fills in meta.ecom_type when the integration omits it, so every
+            // order reaching the status webhook says which leg it is. See
+            // App\Observers\OrderMetaObserver.
+            Order::observe(OrderMetaObserver::class);
+
             // Reports status transitions to an external endpoint, including the
             // PREVIOUS status - which Fleetbase's own webhooks cannot provide.
+            // Disabled by default; the native webhook is the active path.
             Order::observe(OrderStatusWebhookObserver::class);
         }
     }
