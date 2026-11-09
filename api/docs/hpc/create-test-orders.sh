@@ -3,17 +3,22 @@
 # same v1 API the Botit integration uses. Botit-app order shape: no meta.source,
 # no meta.integration, Arabic notes.
 #
-#   FLEETBASE_HOST=http://botit-hpc1:8000 FLEETBASE_KEY=pk_xxx ./create-test-orders.sh
+#   FLEETBASE_API_URL=http://botit-hpc1:8000/v1 \
+#   FLEETBASE_API_KEY=flb_live_xxx \
+#   ./create-test-orders.sh
+#
+# Same two names backend/.env uses, so one pair of values serves both.
 #
 # Writes the created ids to ./test-orders.env so verify.sh can read them.
 
 set -euo pipefail
 
-: "${FLEETBASE_HOST:?set FLEETBASE_HOST, e.g. http://botit-hpc1:8000}"
-: "${FLEETBASE_KEY:?set FLEETBASE_KEY to a publishable key from the HPC console}"
+: "${FLEETBASE_API_URL:?set FLEETBASE_API_URL, e.g. http://botit-hpc1:8000/v1}"
+: "${FLEETBASE_API_KEY:?set FLEETBASE_API_KEY to an flb_live_… key from the HPC console}"
 
-API="${FLEETBASE_HOST%/}/v1"
-AUTH="Authorization: Bearer ${FLEETBASE_KEY}"
+API="${FLEETBASE_API_URL%/}"
+case "$API" in */v1) ;; *) API="$API/v1" ;; esac
+AUTH="Authorization: Bearer ${FLEETBASE_API_KEY}"
 JSON="Content-Type: application/json"
 OUT="$(dirname "$0")/test-orders.env"
 

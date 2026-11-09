@@ -130,7 +130,8 @@ and the admin user; everything below reads the *first* company, so don't create
 several.
 
 Then, in the console, **Developers → API Keys** → create a key and copy the
-publishable `pk_…` value. You need it for the API calls and for the driver app.
+key value, which looks like `flb_live_…` (or `flb_test_…` in test mode). You
+need it for the API calls and for the driver app.
 
 Note whether the key is live or test. The webhook endpoint created in step 9 is
 `mode=live`; a test key makes the listener filter it out and nothing is
@@ -206,8 +207,8 @@ were the reason the production webhook appeared never to fire.
 ## 10. Test orders
 
 ```bash
-export FLEETBASE_HOST=http://botit-hpc1:8000
-export FLEETBASE_KEY=pk_…
+export FLEETBASE_API_URL=http://botit-hpc1:8000/v1
+export FLEETBASE_API_KEY=flb_live_…
 ./api/docs/hpc/create-test-orders.sh
 ```
 
@@ -243,7 +244,7 @@ The app needs:
 | | |
 |---|---|
 | Host / instance | `http://botit-hpc1:8000` |
-| API key | the `pk_…` from step 6 |
+| API key | the `flb_live_…` key from step 6 |
 | Driver login | phone or email + password |
 
 **SMS login will not work.** `TWILIO_SID`, `TWILIO_TOKEN` and `TWILIO_FROM` are
@@ -283,20 +284,31 @@ holds five verbatim payloads from live traffic — three Botit, two FourPL.
 ## The script backend (optional)
 
 Only needed to test the integration creating orders, rather than creating them
-with the script in step 10. Follow `fleetbase-script/TEST-ENVIRONMENT.md`, with
-one thing to get right:
+with the script in step 10. Follow `fleetbase-script/TEST-ENVIRONMENT.md`. Four
+values, under the names the code actually reads — two of them the same names
+step 10 uses, so one pair of values serves both:
 
-```
-FLEETBASE_API_URL=http://botit-hpc1:8000/v1
-```
+| Name | File | Value on HPC |
+|---|---|---|
+| `FLEETBASE_API_URL` | `backend/.env` | `http://botit-hpc1:8000/v1` |
+| `FLEETBASE_API_KEY` | `backend/.env` | the `flb_live_…` key from step 6 |
+| `API_KEY` | `backend/.env` | any fresh value: `openssl rand -hex 24` |
+| `VITE_API_BASE_URL` | project-root `.env` | `http://botit-hpc1:4000` |
 
-Note the `/v1` — it's part of the value, not added by the code. And **do not copy
-`backend/.env` from the production box**: it points at the live Fleetbase, and an
-HPC copy with that value drives production. Start from `backend/.env.test.example`.
+`FLEETBASE_API_URL` carries the `/v1` — it's part of the value, not added by the
+code, which appends `/orders` and `/places` to it directly. `API_KEY` is the
+script's *own* key, which the dashboard presents back to its backend as
+`x-api-key` or `Authorization: Bearer`; it only has to match between the two, and
+it is not a Fleetbase key. `VITE_API_BASE_URL` is baked in at build time, so
+changing it means rebuilding the frontend, not restarting it.
 
-Leave `READ_ONLY=true` and `INBOUND_WATCHER=off` until that line is confirmed to
-be the HPC instance. A second watcher against the live Fleetbase has taken the
-real dashboard down before.
+**Do not copy `backend/.env` from the production box**: it points at the live
+Fleetbase, and an HPC copy with that value drives production. Start from
+`backend/.env.test.example`.
+
+Leave `READ_ONLY=true` and `INBOUND_WATCHER=off` until `FLEETBASE_API_URL` is
+confirmed to be the HPC instance. A second watcher against the live Fleetbase
+has taken the real dashboard down before.
 
 Cross-project calls go over the host address, not docker service names: the two
 compose projects are on different networks. The receiver is the only exception,
